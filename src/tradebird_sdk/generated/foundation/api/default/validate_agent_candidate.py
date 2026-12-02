@@ -1,0 +1,202 @@
+from http import HTTPStatus
+from typing import Any
+from urllib.parse import quote
+from uuid import UUID
+
+import httpx
+
+from ...client import AuthenticatedClient, Client
+from ...models.agent_candidate import AgentCandidate
+from ...models.agent_validation import AgentValidation
+from ...models.error import Error
+from ...types import Response
+
+
+def _get_kwargs(
+    agent_id: UUID,
+    *,
+    body: AgentCandidate,
+    x_tenant_id: str,
+) -> dict[str, Any]:
+    headers: dict[str, Any] = {}
+    headers["X-Tenant-Id"] = x_tenant_id
+
+    _kwargs: dict[str, Any] = {
+        "method": "post",
+        "url": "/api/v1/workspace/agents/{agent_id}/validate".format(
+            agent_id=quote(str(agent_id), safe=""),
+        ),
+    }
+
+    _kwargs["json"] = body.to_dict()
+
+    headers["Content-Type"] = "application/json"
+
+    _kwargs["headers"] = headers
+    return _kwargs
+
+
+def _parse_response(
+    *, client: AuthenticatedClient | Client, response: httpx.Response
+) -> AgentValidation | Error:
+    if response.status_code == 200:
+        response_200 = AgentValidation.from_dict(response.json())
+
+        return response_200
+
+    response_default = Error.from_dict(response.json())
+
+    return response_default
+
+
+def _build_response(
+    *, client: AuthenticatedClient | Client, response: httpx.Response
+) -> Response[AgentValidation | Error]:
+    return Response(
+        status_code=HTTPStatus(response.status_code),
+        content=response.content,
+        headers=response.headers,
+        parsed=_parse_response(client=client, response=response),
+    )
+
+
+def sync_detailed(
+    agent_id: UUID,
+    *,
+    client: AuthenticatedClient | Client,
+    body: AgentCandidate,
+    x_tenant_id: str,
+) -> Response[AgentValidation | Error]:
+    """Validate an agent candidate
+
+     Check the supplied definition and bindings for the existing agent and read the validation result
+    before proceeding to publication.
+
+    Args:
+        agent_id (UUID):
+        x_tenant_id (str):
+        body (AgentCandidate):
+
+    Raises:
+        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
+        httpx.TimeoutException: If the request takes longer than Client.timeout.
+
+    Returns:
+        Response[AgentValidation | Error]
+    """
+
+    kwargs = _get_kwargs(
+        agent_id=agent_id,
+        body=body,
+        x_tenant_id=x_tenant_id,
+    )
+
+    response = client.get_httpx_client().request(
+        **kwargs,
+    )
+
+    return _build_response(client=client, response=response)
+
+
+def sync(
+    agent_id: UUID,
+    *,
+    client: AuthenticatedClient | Client,
+    body: AgentCandidate,
+    x_tenant_id: str,
+) -> AgentValidation | Error | None:
+    """Validate an agent candidate
+
+     Check the supplied definition and bindings for the existing agent and read the validation result
+    before proceeding to publication.
+
+    Args:
+        agent_id (UUID):
+        x_tenant_id (str):
+        body (AgentCandidate):
+
+    Raises:
+        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
+        httpx.TimeoutException: If the request takes longer than Client.timeout.
+
+    Returns:
+        AgentValidation | Error
+    """
+
+    return sync_detailed(
+        agent_id=agent_id,
+        client=client,
+        body=body,
+        x_tenant_id=x_tenant_id,
+    ).parsed
+
+
+async def asyncio_detailed(
+    agent_id: UUID,
+    *,
+    client: AuthenticatedClient | Client,
+    body: AgentCandidate,
+    x_tenant_id: str,
+) -> Response[AgentValidation | Error]:
+    """Validate an agent candidate
+
+     Check the supplied definition and bindings for the existing agent and read the validation result
+    before proceeding to publication.
+
+    Args:
+        agent_id (UUID):
+        x_tenant_id (str):
+        body (AgentCandidate):
+
+    Raises:
+        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
+        httpx.TimeoutException: If the request takes longer than Client.timeout.
+
+    Returns:
+        Response[AgentValidation | Error]
+    """
+
+    kwargs = _get_kwargs(
+        agent_id=agent_id,
+        body=body,
+        x_tenant_id=x_tenant_id,
+    )
+
+    response = await client.get_async_httpx_client().request(**kwargs)
+
+    return _build_response(client=client, response=response)
+
+
+async def asyncio(
+    agent_id: UUID,
+    *,
+    client: AuthenticatedClient | Client,
+    body: AgentCandidate,
+    x_tenant_id: str,
+) -> AgentValidation | Error | None:
+    """Validate an agent candidate
+
+     Check the supplied definition and bindings for the existing agent and read the validation result
+    before proceeding to publication.
+
+    Args:
+        agent_id (UUID):
+        x_tenant_id (str):
+        body (AgentCandidate):
+
+    Raises:
+        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
+        httpx.TimeoutException: If the request takes longer than Client.timeout.
+
+    Returns:
+        AgentValidation | Error
+    """
+
+    return (
+        await asyncio_detailed(
+            agent_id=agent_id,
+            client=client,
+            body=body,
+            x_tenant_id=x_tenant_id,
+        )
+    ).parsed

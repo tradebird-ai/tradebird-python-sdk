@@ -1,0 +1,34 @@
+[project]
+name = "tradebird-sdk"
+version = "0.2.0"
+description = "Typed independent Tradebird Python SDK"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+dependencies = ["httpx>=0.27,<1", "attrs>=23,<26", "python-dateutil>=2.9,<3"]
+
+[project.urls]
+Documentation = "https://tradebird.ai/en/docs"
+Repository = "https://github.com/tradebird-ai/tradebird-python-sdk"
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/tradebird_sdk"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/examples", "/README.md", "/LICENSE", "/pyproject.toml"]
+
+[tool.pyright]
+pythonVersion = "3.12"
+typeCheckingMode = "strict"
+include = ["src/tradebird_sdk/client.py", "src/tradebird_sdk/public.py", "src/tradebird_sdk/_transport.py", "src/tradebird_sdk/resources"]
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["src/tradebird_sdk/generated"]
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B"]

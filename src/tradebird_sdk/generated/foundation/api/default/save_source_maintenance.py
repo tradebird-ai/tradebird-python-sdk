@@ -1,0 +1,200 @@
+from http import HTTPStatus
+from typing import Any
+
+import httpx
+
+from ...client import AuthenticatedClient, Client
+from ...models.error import Error
+from ...models.save_source_maintenance import SaveSourceMaintenance
+from ...models.source_maintenance import SourceMaintenance
+from ...types import Response
+
+
+def _get_kwargs(
+    *,
+    body: SaveSourceMaintenance,
+    x_tenant_id: str,
+    idempotency_key: str,
+) -> dict[str, Any]:
+    headers: dict[str, Any] = {}
+    headers["X-Tenant-Id"] = x_tenant_id
+
+    headers["Idempotency-Key"] = idempotency_key
+
+    _kwargs: dict[str, Any] = {
+        "method": "post",
+        "url": "/api/v1/workspace/knowledge/maintained-sources",
+    }
+
+    _kwargs["json"] = body.to_dict()
+
+    headers["Content-Type"] = "application/json"
+
+    _kwargs["headers"] = headers
+    return _kwargs
+
+
+def _parse_response(
+    *, client: AuthenticatedClient | Client, response: httpx.Response
+) -> Error | SourceMaintenance:
+    if response.status_code == 200:
+        response_200 = SourceMaintenance.from_dict(response.json())
+
+        return response_200
+
+    response_default = Error.from_dict(response.json())
+
+    return response_default
+
+
+def _build_response(
+    *, client: AuthenticatedClient | Client, response: httpx.Response
+) -> Response[Error | SourceMaintenance]:
+    return Response(
+        status_code=HTTPStatus(response.status_code),
+        content=response.content,
+        headers=response.headers,
+        parsed=_parse_response(client=client, response=response),
+    )
+
+
+def sync_detailed(
+    *,
+    client: AuthenticatedClient | Client,
+    body: SaveSourceMaintenance,
+    x_tenant_id: str,
+    idempotency_key: str,
+) -> Response[Error | SourceMaintenance]:
+    """Create a maintained knowledge source
+
+     Create a private source using the selected scope. It does not publish, share, or bind it to an
+    agent.
+
+    Args:
+        x_tenant_id (str):
+        idempotency_key (str):
+        body (SaveSourceMaintenance):
+
+    Raises:
+        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
+        httpx.TimeoutException: If the request takes longer than Client.timeout.
+
+    Returns:
+        Response[Error | SourceMaintenance]
+    """
+
+    kwargs = _get_kwargs(
+        body=body,
+        x_tenant_id=x_tenant_id,
+        idempotency_key=idempotency_key,
+    )
+
+    response = client.get_httpx_client().request(
+        **kwargs,
+    )
+
+    return _build_response(client=client, response=response)
+
+
+def sync(
+    *,
+    client: AuthenticatedClient | Client,
+    body: SaveSourceMaintenance,
+    x_tenant_id: str,
+    idempotency_key: str,
+) -> Error | SourceMaintenance | None:
+    """Create a maintained knowledge source
+
+     Create a private source using the selected scope. It does not publish, share, or bind it to an
+    agent.
+
+    Args:
+        x_tenant_id (str):
+        idempotency_key (str):
+        body (SaveSourceMaintenance):
+
+    Raises:
+        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
+        httpx.TimeoutException: If the request takes longer than Client.timeout.
+
+    Returns:
+        Error | SourceMaintenance
+    """
+
+    return sync_detailed(
+        client=client,
+        body=body,
+        x_tenant_id=x_tenant_id,
+        idempotency_key=idempotency_key,
+    ).parsed
+
+
+async def asyncio_detailed(
+    *,
+    client: AuthenticatedClient | Client,
+    body: SaveSourceMaintenance,
+    x_tenant_id: str,
+    idempotency_key: str,
+) -> Response[Error | SourceMaintenance]:
+    """Create a maintained knowledge source
+
+     Create a private source using the selected scope. It does not publish, share, or bind it to an
+    agent.
+
+    Args:
+        x_tenant_id (str):
+        idempotency_key (str):
+        body (SaveSourceMaintenance):
+
+    Raises:
+        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
+        httpx.TimeoutException: If the request takes longer than Client.timeout.
+
+    Returns:
+        Response[Error | SourceMaintenance]
+    """
+
+    kwargs = _get_kwargs(
+        body=body,
+        x_tenant_id=x_tenant_id,
+        idempotency_key=idempotency_key,
+    )
+
+    response = await client.get_async_httpx_client().request(**kwargs)
+
+    return _build_response(client=client, response=response)
+
+
+async def asyncio(
+    *,
+    client: AuthenticatedClient | Client,
+    body: SaveSourceMaintenance,
+    x_tenant_id: str,
+    idempotency_key: str,
+) -> Error | SourceMaintenance | None:
+    """Create a maintained knowledge source
+
+     Create a private source using the selected scope. It does not publish, share, or bind it to an
+    agent.
+
+    Args:
+        x_tenant_id (str):
+        idempotency_key (str):
+        body (SaveSourceMaintenance):
+
+    Raises:
+        errors.UnexpectedStatus: If the server returns an undocumented status code and Client.raise_on_unexpected_status is True.
+        httpx.TimeoutException: If the request takes longer than Client.timeout.
+
+    Returns:
+        Error | SourceMaintenance
+    """
+
+    return (
+        await asyncio_detailed(
+            client=client,
+            body=body,
+            x_tenant_id=x_tenant_id,
+            idempotency_key=idempotency_key,
+        )
+    ).parsed
